@@ -284,7 +284,14 @@ export const apps = [
   },
 ];
 
-// 웹 서비스. 스토어 대신 웹 주소(web)로 연결한다. 홈·메뉴에서 앱·게임보다 먼저 나온다.
+const shots = (slug, n) => ({
+  shots: Array.from({ length: n }, (_, i) => `${slug}-ko-0${i + 1}`),
+  shotsEn: Array.from({ length: n }, (_, i) => `${slug}-en-0${i + 1}`),
+});
+const pick = (slug, ids) => ({ ko: ids.map((i) => `${slug}-ko-0${i}`), en: ids.map((i) => `${slug}-en-0${i}`) });
+const shot = (slug, i) => ({ ko: `${slug}-ko-0${i}`, en: `${slug}-en-0${i}` });
+
+// 웹 서비스. 스토어 대신 웹 주소(web, 언어별이면 {ko,en})로 연결한다. 홈·메뉴에서 앱·게임보다 먼저 나온다.
 export const services = [
   {
     slug: 'textake', color: '#ffd400', ink: '#0b0b0b', soft: '#fff7cc', regionEn: 'Currently available in Korean',
@@ -350,14 +357,71 @@ export const services = [
       ],
     },
   },
+  {
+    slug: 'pung', color: '#1f2760', ink: '#fff', soft: '#e8eaf6',
+    web: { ko: 'https://pung.marostory.com/', en: 'https://pung.marostory.com/en/' },
+    ...shots('pung', 4), heroShots: pick('pung', [1, 2, 3]),
+    og: { ko: '/assets/site/og-pung-ko.jpg', en: '/assets/site/og-pung-en.jpg' },
+    support: { ko: mail('[펑] 문의'), en: mail('[Pung] Support') },
+    ko: {
+      name: '펑', short: '불꽃놀이로 보내는 메시지', tagline: '보내고 싶은 말을,\n밤하늘에 펑.',
+      summary: '메시지를 쓰면 한강 밤하늘에 글자 불꽃으로 터져요. 새해 인사, 생일 축하, 고백, 응원을 링크 하나로 보내 보세요.',
+      problem: '새해 인사도 생일 축하도, 늘 비슷한 문장과 이모티콘으로 끝나곤 해요. 마음은 더 큰데, 메시지 한 줄로는 잘 전해지지 않죠.',
+      solution: '같은 한마디도 불꽃놀이가 되면 달라요. 메시지를 쓰고 불꽃을 쏘면 그 사람만을 위한 불꽃놀이가 만들어지고, 링크를 받은 사람도 똑같은 장면을 봐요.',
+      featuresTitle: '한마디가\n불꽃놀이가 돼요.',
+      features: [
+        ['내 글자가 그대로 터져요', '받는 사람 이름부터 메시지, 보내는 사람까지 차례로 밤하늘에 글자 불꽃으로 새겨져요. 이모지도 쓸 수 있어요.', shot('pung', 1)],
+        ['종류와 색을 골라요', '새해, 사랑, 감사, 생일, 응원, 축하 여섯 가지 종류와 금색, 빨강, 파랑, 여러 색 네 가지 불꽃 색이 있어요.', shot('pung', 2)],
+        ['마음에 맞는 모양까지', '생일에는 케이크, 사랑에는 하트처럼 고른 종류에 맞는 모양이 메시지와 함께 하늘에 그려져요.', shot('pung', 4)],
+        ['음악과 함께하는 피날레', '강 위를 날아가며 시작한 불꽃놀이는 다리에서 쏟아지는 불꽃과 하늘을 가득 채우는 금빛 불꽃으로 끝나요. 소리를 켜면 더 재미있어요.', { ko: 'pung-wide-ko-01', en: 'pung-wide-en-01' }],
+        ['링크 하나로 보내요', '링크를 복사해 카카오톡이나 문자로 보내면 돼요. 받은 사람은 불꽃놀이를 보고 바로 답장도 보낼 수 있어요.', { ko: 'pung-wide-ko-02', en: 'pung-wide-en-02' }],
+      ],
+      stepsTitle: '이렇게 보내요.',
+      steps: [
+        ['메시지를 써요', '받는 사람과 메시지를 쓰고, 종류와 불꽃 색상을 골라요.'],
+        ['불꽃을 쏴요', '불꽃 쏘기를 누르면 도화선이 타들어 가고 불꽃놀이가 시작돼요.'],
+        ['링크를 보내요', '불꽃놀이가 끝나면 링크를 복사해서 보내요. 받은 사람도 똑같은 불꽃놀이를 봐요.'],
+      ],
+      cta: '오늘 전하고 싶은 말,\n불꽃으로 쏘아 볼까요?',
+      faq: [
+        ['가입하거나 돈을 내야 하나요?', '아니요. 가입 없이 무료로 쓸 수 있어요.'],
+        ['몇 글자까지 쓸 수 있나요?', '메시지는 60자, 이름은 12자까지 쓸 수 있어요. 이모지도 돼요.'],
+        ['다른 사람이 메시지를 볼 수 있나요?', '링크를 가진 사람은 누구나 볼 수 있어요. 메시지는 서버에 저장하지 않고 링크 안에 담아요.'],
+        ['설치해야 하나요?', '아니요. 휴대폰과 컴퓨터의 웹 브라우저에서 바로 열려요. 크롬이나 사파리 최신 버전을 권장해요.'],
+        ['어떤 언어를 지원하나요?', '한국어, 영어, 일본어, 스페인어, 포르투갈어, 독일어, 프랑스어를 지원해요. 받는 사람에게는 보낸 사람이 쓴 언어로 열려요.'],
+      ],
+    },
+    en: {
+      name: 'Pung', short: 'Messages sent as fireworks', tagline: 'Say it big.\nSay it in fireworks.',
+      summary: 'Type a message and watch it burst into fireworks over the Han River in Seoul. Send New Year wishes, birthday greetings or a love note with a single link.',
+      problem: 'New Year wishes and birthday greetings tend to end up as the same few words and an emoji. You mean so much more than one line of text can carry.',
+      solution: 'The same words feel different as a fireworks show. Write your message, launch it, and send the link. They will see the very same show, made just for them.',
+      featuresTitle: 'A few words become\na fireworks show.',
+      features: [
+        ['Your words, lit up', 'Their name, your message and your name burst across the night sky one after another. Emoji work too.', shot('pung', 1)],
+        ['Pick an occasion and a color', 'Choose from six occasions (New Year, Love, Thanks, Birthday, Good luck and Congrats) and four firework colors: gold, red, blue or mixed.', shot('pung', 2)],
+        ['A shape to match', 'A cake for birthdays, a heart for love. The occasion you pick is drawn in the sky along with your message.', shot('pung', 4)],
+        ['A finale set to music', 'The show opens with a flight over the river and ends with fire pouring off the bridge and a sky full of gold. It is better with sound on.', { ko: 'pung-wide-ko-01', en: 'pung-wide-en-01' }],
+        ['Send it with one link', 'Copy the link and paste it into any chat or text. After watching, they can send one right back.', { ko: 'pung-wide-ko-02', en: 'pung-wide-en-02' }],
+      ],
+      stepsTitle: 'How to send one.',
+      steps: [
+        ['Write your message', 'Add a name and a message, then pick an occasion and a firework color.'],
+        ['Launch it', 'Press Launch. The fuse burns down and the show begins.'],
+        ['Send the link', 'When the show ends, copy the link and send it. They will see the same fireworks.'],
+      ],
+      cta: 'Got something to say?\nLight up the sky.',
+      faq: [
+        ['Do I need to sign up or pay?', 'No. It is free and there is no account.'],
+        ['How long can a message be?', 'Up to 100 characters, and 20 for each name. Emoji work too.'],
+        ['Can other people read my message?', 'Anyone with the link can. The message is kept in the link itself and is not stored on a server.'],
+        ['Do I need to install anything?', 'No. It opens in the web browser on your phone or computer. The latest Chrome or Safari works best.'],
+        ['Which languages are supported?', 'English, Korean, Japanese, Spanish, Portuguese, German and French. Your message opens in the language you wrote it in.'],
+      ],
+    },
+  },
 ];
 
-const shots = (slug, n) => ({
-  shots: Array.from({ length: n }, (_, i) => `${slug}-ko-0${i + 1}`),
-  shotsEn: Array.from({ length: n }, (_, i) => `${slug}-en-0${i + 1}`),
-});
-const pick = (slug, ids) => ({ ko: ids.map((i) => `${slug}-ko-0${i}`), en: ids.map((i) => `${slug}-en-0${i}`) });
-const shot = (slug, i) => ({ ko: `${slug}-ko-0${i}`, en: `${slug}-en-0${i}` });
 const iosNote = {
   ko: ['iPhone에서도 할 수 있나요?', '지금은 Google Play(Android)에서 만날 수 있어요.'],
   en: ['Is it on iPhone?', 'Right now it is available on Google Play for Android.'],
@@ -837,7 +901,7 @@ export const copy = {
       more: '자세히 보기', intro: '소개', story: '이야기', features: '주요 기능', how: '사용 방법', play: '플레이 방법', faq: '자주 묻는 질문',
       faqTitle: '궁금한 점이\n있으신가요?', problem: '이런 불편, 있으셨죠?', solution: '그래서 이렇게 만들었어요', ask: '문의하기', getApp: '앱 받기', getGame: '게임 받기', getService: '시작하기',
     },
-    more: { apps: '마로스토리의 다른 앱', games: '마로스토리의 다른 게임', services: '마로스토리의 앱' },
+    more: { apps: '마로스토리의 다른 앱', games: '마로스토리의 다른 게임', services: '마로스토리의 다른 서비스와 앱' },
     store: { ios: 'App Store', android: 'Google Play', web: '바로 시작하기' },
     footer: {
       terms: ['이용약관', '/terms.html'], privacy: ['개인정보처리방침', `${ACCOUNT}/privacy`],
@@ -880,7 +944,7 @@ export const copy = {
       more: 'Learn more', intro: 'Overview', story: 'Story', features: 'Features', how: 'How it works', play: 'How to play', faq: 'FAQ',
       faqTitle: 'Questions?', problem: 'Sound familiar?', solution: 'So we made this', ask: 'Contact us', getApp: 'Get the app', getGame: 'Get the game', getService: 'Get started',
     },
-    more: { apps: 'More apps from MaroStory', games: 'More games from MaroStory', services: 'Apps from MaroStory' },
+    more: { apps: 'More apps from MaroStory', games: 'More games from MaroStory', services: 'More from MaroStory' },
     store: { ios: 'App Store', android: 'Google Play', web: 'Get started' },
     footer: {
       terms: ['Terms of Service', '/terms_en.html'], privacy: ['Privacy Policy', `${ACCOUNT}/privacy_en.html`],

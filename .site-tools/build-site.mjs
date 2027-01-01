@@ -5,7 +5,7 @@ import { SITE, EMAIL, services, apps, games, copy, productPath } from './site-co
 import { shellHead, shellHeader, shellMore, shellFooter, iconLinks } from './site-shell.mjs';
 
 const root = new URL('../', import.meta.url);
-const V = '20261115b';
+const V = '20270101a';
 const IMG = '/assets/site/img/';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -31,7 +31,7 @@ function storeButtons(lang, { ios, android, web }) {
   if (web) return `<div class="stores"><a class="store store-web" href="${web}" ${ext}><span class="store-os">Web</span>${c.web}${out}</a></div>`;
   return `<div class="stores">${ios ? `<a class="store" href="${ios}" ${ext}><span class="store-os">iOS</span>${c.ios}${out}</a>` : ''}${android ? `<a class="store" href="${android}" ${ext}><span class="store-os">Android</span>${c.android}${out}</a>` : ''}</div>`;
 }
-const storesOf = (p) => (isGame(p) ? { android: p.android } : isService(p) ? { web: p.web } : p.stores);
+const storesOf = (p, lang) => (isGame(p) ? { android: p.android } : isService(p) ? { web: local(p.web, lang) } : p.stores);
 
 function head(lang, { title, description, path, alt, image, schema }) {
   const url = SITE + path;
@@ -91,7 +91,7 @@ function home(lang) {
           <div class="app-id">${icon(a.slug, t.name, 56)}<div><h3>${esc(t.name)}</h3><p class="app-sub">${esc(t.short)}</p></div></div>
           <p class="app-tagline">${br(t.tagline)}</p>
           <p class="app-summary">${esc(t.summary)}</p>
-          <div class="app-actions"><a class="more" href="${productPath(a, lang)}">${c.detail.more}${arrow}</a>${storeButtons(lang, storesOf(a))}</div>
+          <div class="app-actions"><a class="more" href="${productPath(a, lang)}">${c.detail.more}${arrow}</a>${storeButtons(lang, storesOf(a, lang))}</div>
         </div>
         <a class="app-card-stage" href="${productPath(a, lang)}" tabindex="-1" aria-hidden="true">${phone(a.card?.[lang] ?? shotsFor(a, lang)[0], '', 'loading="lazy"')}</a>
       </article>`;
@@ -184,13 +184,14 @@ function product(p, lang) {
   const shots = shotsFor(p, lang);
   const title = `${t.name}${lang === 'ko' ? ` ${p.en.name}` : ''} — ${flat(t.tagline)} | MaroStory`;
   const schema = service
-    ? { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, alternateName: p.en.name, applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', browserRequirements: 'Requires a modern web browser', description: t.summary, url: SITE + alt[lang], sameAs: p.web, publisher: { '@type': 'Organization', name: 'MaroStory', url: SITE } }
+    ? { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, alternateName: p.en.name, applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', browserRequirements: 'Requires a modern web browser', description: t.summary, url: SITE + alt[lang], sameAs: local(p.web, lang), publisher: { '@type': 'Organization', name: 'MaroStory', url: SITE } }
     : game
     ? { '@context': 'https://schema.org', '@type': 'VideoGame', name: t.name, alternateName: p.en.name, gamePlatform: 'Android', operatingSystem: 'Android', genre: t.genre, description: t.summary, url: SITE + alt[lang], downloadUrl: p.android, publisher: { '@type': 'Organization', name: 'MaroStory', url: SITE } }
     : { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: t.name, alternateName: p.en.name, operatingSystem: 'iOS, Android', applicationCategory: 'LifestyleApplication', description: t.summary, url: SITE + alt[lang], downloadUrl: [p.stores.ios, p.stores.android], publisher: { '@type': 'Organization', name: 'MaroStory', url: SITE } };
   const region = lang === 'en' && p.regionEn ? `<p class="region">${esc(p.regionEn)}</p>` : '';
   const sections = [['intro', game ? d.story : d.intro], ['features', d.features], ['how', game ? d.play : d.how], ['faq', d.faq]];
   const heroShots = heroOf(p, lang);
+  const support = local(p.support, lang);
 
   return `${head(lang, { title, description: t.summary, path: alt[lang], alt, image: local(p.og, lang) ?? `/assets/site/og-${lang}.jpg`, schema })}
 ${shellHeader(lang, alt, { current: p.slug, autoHide: true })}
@@ -208,7 +209,7 @@ ${shellHeader(lang, alt, { current: p.slug, autoHide: true })}
         <div class="app-id">${icon(p.slug, t.name, 72)}<div><p class="p-name">${esc(t.name)}</p><p class="app-sub">${esc(game ? t.genre : t.short)}</p></div></div>
         <h1>${br(t.tagline)}</h1>
         <p class="p-lead">${esc(t.summary)}</p>
-        ${storeButtons(lang, storesOf(p))}
+        ${storeButtons(lang, storesOf(p, lang))}
         ${region}
       </div>
       <div class="p-hero-art${heroShots.length > 2 ? ' is-trio' : ''}">${heroShots.map((s, i) => phone(s, i === 0 ? t.name : '', i === 0 ? 'fetchpriority="high"' : 'loading="lazy"')).join('')}</div>
@@ -248,14 +249,14 @@ ${shellHeader(lang, alt, { current: p.slug, autoHide: true })}
     <div class="wrap p-download-inner">
       ${icon(p.slug, '', 96)}
       <h2>${br(t.cta)}</h2>
-      ${storeButtons(lang, storesOf(p))}
+      ${storeButtons(lang, storesOf(p, lang))}
       ${region}
     </div>
   </section>
 
   <section class="section" id="faq">
     <div class="wrap faq-grid">
-      <div class="section-head"><p class="eyebrow">${d.faq}</p><h2>${br(d.faqTitle)}</h2><a class="more" href="${p.support}"${p.support.startsWith('http') ? ` ${ext}` : ''}>${d.ask}${arrow}</a></div>
+      <div class="section-head"><p class="eyebrow">${d.faq}</p><h2>${br(d.faqTitle)}</h2><a class="more" href="${support}"${support.startsWith('http') ? ` ${ext}` : ''}>${d.ask}${arrow}</a></div>
       <div class="faq-list">
         ${t.faq.map(([q, a]) => `<details><summary>${esc(q)}<span aria-hidden="true"></span></summary><p>${esc(a)}</p></details>`).join('\n        ')}
       </div>

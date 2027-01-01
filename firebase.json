@@ -108,6 +108,14 @@
         "destination": "/project/textake-en.html"
       },
       {
+        "source": "/project/pung",
+        "destination": "/project/pung.html"
+      },
+      {
+        "source": "/project/pung/en",
+        "destination": "/project/pung-en.html"
+      },
+      {
         "source": "/project/lighteveryroom",
         "destination": "/project/lighteveryroom.html"
       },
@@ -173,6 +181,11 @@
       {
         "source": "/project/pikmade/en/",
         "destination": "/project/pikmade/en",
+        "type": 301
+      },
+      {
+        "source": "/index.html",
+        "destination": "/",
         "type": 301
       },
       {
@@ -388,6 +401,26 @@
       {
         "source": "/project/textake/en/",
         "destination": "/project/textake/en",
+        "type": 301
+      },
+      {
+        "source": "/project/pung.html",
+        "destination": "/project/pung",
+        "type": 301
+      },
+      {
+        "source": "/project/pung/",
+        "destination": "/project/pung",
+        "type": 301
+      },
+      {
+        "source": "/project/pung-en.html",
+        "destination": "/project/pung/en",
+        "type": 301
+      },
+      {
+        "source": "/project/pung/en/",
+        "destination": "/project/pung/en",
         "type": 301
       },
       {

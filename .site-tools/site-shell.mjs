@@ -72,8 +72,8 @@ export function shellHeader(lang, alt, { current, onHome = false, autoHide = fal
 /** 상세 페이지 하단: 같은 종류의 다른 제품 */
 export function shellMore(lang, current) {
   const kind = games.some((g) => g.slug === current) ? 'games' : services.some((s) => s.slug === current) ? 'services' : 'apps';
-  // 서비스 페이지 아래에는 앱을 보여 준다(서비스가 하나뿐이라)
-  const list = (kind === 'games' ? games : apps).filter((p) => p.slug !== current);
+  // 서비스는 수가 적어서 다른 서비스 뒤에 앱도 함께 보여 준다
+  const list = (kind === 'games' ? games : kind === 'services' ? [...services, ...apps] : apps).filter((p) => p.slug !== current);
   const c = copy[lang];
   return `<section class="ms-more">
   <div class="ms-wrap">
